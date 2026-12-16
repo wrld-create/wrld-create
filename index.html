@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amin's Quizmaster</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 25px;
+            background: #071b3a;
+            color: white;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 30px;
+            background: #10294d;
+            border-radius: 16px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            color: #38bdf8;
+            font-size: 38px;
+        }
+
+        h2 {
+            color: #38bdf8;
+        }
+
+        p {
+            color: #dbeafe;
+            line-height: 1.6;
+        }
+
+        button {
+            background: #38bdf8;
+            color: #071b3a;
+            border: none;
+            border-radius: 8px;
+            padding: 14px 22px;
+            margin: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0ea5e9;
+        }
+
+        .grade-grid, .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .grade-grid button, .subject-grid button {
+            margin: 0;
+        }
+
+        .question-box {
+            background: #071b3a;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 12px;
+            text-align: left;
+        }
+
+        .option {
+            display: block;
+            background: #1e3a5f;
+            padding: 14px;
+            margin: 10px 0;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background: #28517e;
+        }
+
+        .option input {
+            margin-right: 10px;
+        }
+
+        #feedback {
+            font-weight: bold;
+            margin: 15px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 500px) {
+            .grade-grid, .subject-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            h1 {
+                font-size: 29px;
+            }
+
+            .container {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Amin's Quizmaster</h1>
+    <p>Your learning adventure starts here!</p>
+
+    <section id="home">
+        <h2>Welcome, Learner!</h2>
+        <p>Choose your grade and test your knowledge.</p>
+        <button onclick="showGrades()">Start Quiz</button>
+    </section>
+
+    <section id="grades" class="hidden">
+        <h2>Choose Your Grade</h2>
+
+        <div class="grade-grid">
+            <button onclick="chooseGrade(7)">Grade 7</button>
+            <button onclick="chooseGrade(8)">Grade 8</button>
+            <button onclick="chooseGrade(9)">Grade 9</button>
+            <button onclick="chooseGrade(10)">Grade 10</button>
+            <button onclick="chooseGrade(11)">Grade 11</button>
+            <button onclick="chooseGrade(12)">Grade 12</button>
+        </div>
+    </section>
+
+    <section id="subjects" class="hidden">
+        <h2 id="gradeTitle">Choose a Subject</h2>
+
+        <div class="subject-grid">
+            <button onclick="startQuiz('Mathematics')">Mathematics</button>
+            <button onclick="startQuiz('English')">English</button>
+            <button onclick="startQuiz('Kiswahili')">Kiswahili</button>
+            <button onclick="startQuiz('Integrated Science')">Integrated Science</button>
+            <button onclick="startQuiz('Social Studies')">Social Studies</button>
+            <button onclick="startQuiz('Computer Studies')">Computer Studies</button>
+        </div>
+
+        <button onclick="showGrades()">Back to Grades</button>
+    </section>
+
+    <section id="quiz" class="hidden">
+        <h2 id="quizTitle">Quiz</h2>
+        <p id="questionNumber"></p>
+
+        <div class="question-box">
+            <h3 id="questionText"></h3>
+            <div id="answers"></div>
+        </div>
+
+        <p id="feedback"></p>
+
+        <button id="nextButton" onclick="nextQuestion()">
+            Submit Answer
+        </button>
+    </section>
+
+    <section id="results" class="hidden">
+        <h2>Quiz Completed!</h2>
+        <h3 id="scoreText"></h3>
+        <p id="resultMessage"></p>
+
+        <button onclick="showGrades()">Try Another Quiz</button>
+        <button onclick="goHome()">Home</button>
+    </section>
+
+</div>
+
+<script>
+
+    let selectedGrade = 7;
+    let currentSubject = "";
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+
+    const questions = {
+
+        "Mathematics": [
+            {
+                question: "What is 12 × 8?",
+                options: ["84", "96", "108", "88"],
+                answer: 1
+            },
+            {
+                question: "What is 100 ÷ 4?",
+                options: ["20", "30", "25", "40"],
+                answer: 2
+            },
+            {
+                question: "What is the square of 9?",
+                options: ["18", "72", "81", "99"],
+                answer: 2
+            },
+            {
+                question: "What is 15 + 27?",
+                options: ["32", "42", "52", "40"],
+                answer: 1
+            },
+            {
+                question: "What is 7 × 7?",
+                options: ["42", "49", "56", "63"],
+                answer: 1
+            }
+        ],
+
+        "English": [
+            {
+                question: "Which word is a noun?",
+                options: ["Run", "Beautiful", "School", "Quickly"],
+                answer: 2
+            },
+            {
+                question: "What is the plural of child?",
+                options: ["Childs", "Children", "Childes", "Childrens"],
+                answer: 1
+            },
+            {
+                question: "Which is a verb?",
+                options: ["Jump", "Table", "Happy", "Blue"],
+                answer: 0
+            },
+            {
+                question: "What is the opposite of ancient?",
+                options: ["Old", "Modern", "Historic", "Past"],
+                answer: 1
+            },
+            {
+                question: "Which punctuation ends a question?",
+                options: [".", ",", "!", "?"],
+                answer: 3
+            }
+        ],
+
+        "Kiswahili": [
+            {
+                question: "Wingi wa neno mtoto ni upi?",
+                options: ["Watoto", "Mitoto", "Vototo", "Matoto"],
+                answer: 0
+            },
+            {
+                question: "Kinyume cha neno kubwa ni nini?",
+                options: ["Refu", "Dogo", "Pana", "Zuri"],
+                answer: 1
+            },
+            {
+                question: "Neno 'anakula' ni aina gani ya neno?",
+                options: ["Nomino", "Kitenzi", "Kivumishi", "Kiwakilishi"],
+                answer: 1
+            },
+            {
+                question: "Wingi wa kitabu ni upi?",
+                options: ["Vitabu", "Mitabu", "Watabu", "Matabu"],
+                answer: 0
+            },
+            {
+                question: "Kinyume cha mchana ni nini?",
+                options: ["Asubuhi", "Jioni", "Usiku", "Alfajiri"],
+                answer: 2
+            }
+        ],
+
+        "Integrated Science": [
+            {
+                question: "Which organ pumps blood around the body?",
+                options: ["Lungs", "Heart", "Brain", "Kidney"],
+                answer: 1
+            },
+            {
+                question: "What gas do plants absorb during photosynthesis?",
+                options: ["Oxygen", "Nitrogen", "Carbon dioxide", "Hydrogen"],
+                answer: 2
+            },
+            {
+                question: "What is the boiling point of water at sea level?",
+                options: ["50°C", "75°C", "100°C", "150°C"],
+                answer: 2
+            },
+            {
+                question: "Which planet is known as the Red Planet?",
+                options: ["Earth", "Mars", "Venus", "Jupiter"],
+                answer: 1
+            },
+            {
+                question: "Which force pulls objects towards Earth?",
+                options: ["Friction", "Magnetism", "Gravity", "Electricity"],
+                answer: 2
+            }
+        ],
+
+        "Social Studies": [
+            {
+                question: "What is the capital city of Kenya?",
+                options: ["Mombasa", "Kisumu", "Nairobi", "Nakuru"],
+                answer: 2
+            },
+            {
+                question: "Which is the largest ocean?",
+                options: ["Atlantic", "Indian", "Arctic", "Pacific"],
+                answer: 3
+            },
+            {
+                question: "How many counties are in Kenya?",
+                options: ["45", "47", "50", "42"],
+                answer: 1
+            },
+            {
+                question: "Which continent is Kenya in?",
+                options: ["Asia", "Europe", "Africa", "Australia"],
+                answer: 2
+            },
+            {
+                question: "What is a map used for?",
+                options: ["Cooking", "Showing locations", "Measuring weight", "Telling stories"],
+                answer: 1
+            }
+        ],
+
+        "Computer Studies": [
+            {
+                question: "What does CPU stand for?",
+                options: [
+                    "Central Processing Unit",
+                    "Computer Personal Unit",
+                    "Central Program Utility",
+                    "Control Processing User"
+                ],
+                answer: 0
+            },
+            {
+                question: "Which device is used to type?",
+                options: ["Monitor", "Keyboard", "Speaker", "Printer"],
+                answer: 1
+            },
+            {
+                question: "What does HTML stand for?",
+                options: [
+                    "HyperText Markup Language",
+                    "HighText Machine Language",
+                    "Hyper Transfer Main Link",
+                    "Home Tool Markup Language"
+                ],
+                answer: 0
+            },
+            {
+                question: "Which device displays information?",
+                options: ["Mouse", "Keyboard", "Monitor", "Scanner"],
+                answer: 2
+            },
+            {
+                question: "Which of these is a web browser?",
+                options: ["Microsoft Edge", "Calculator", "Paint", "Notepad"],
+                answer: 0
+            }
+        ]
+
+    };
+
+    function hideAll() {
+        document.getElementById("home").classList.add("hidden");
+        document.getElementById("grades").classList.add("hidden");
+        document.getElementById("subjects").classList.add("hidden");
+        document.getElementById("quiz").classList.add("hidden");
+        document.getElementById("results").classList.add("hidden");
+    }
+
+    function goHome() {
+        hideAll();
+        document.getElementById("home").classList.remove("hidden");
+    }
+
+    function showGrades() {
+        hideAll();
+        document.getElementById("grades").classList.remove("hidden");
+    }
+
+    function chooseGrade(grade) {
+        selectedGrade = grade;
+
+        hideAll();
+
+        document.getElementById("subjects").classList.remove("hidden");
+
+        document.getElementById("gradeTitle").textContent =
+            "Grade " + selectedGrade + " - Choose a Subject";
+    }
+
+    function startQuiz(subject) {
+        currentSubject = subject;
+        currentQuestion = 0;
+        score = 0;
+
+        hideAll();
+
+        document.getElementById("quiz").classList.remove("hidden");
+
+        document.getElementById("quizTitle").textContent =
+            "Grade " + selectedGrade + " - " + currentSubject;
+
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const quizQuestions = questions[currentSubject];
+        const q = quizQuestions[currentQuestion];
+
+        answered = false;
+
+        document.getElementById("questionNumber").textContent =
+            "Question " + (currentQuestion + 1) + " of " + quizQuestions.length;
+
+        document.getElementById("questionText").textContent = q.question;
+
+        document.getElementById("feedback").textContent = "";
+
+        document.getElementById("nextButton").textContent = "Submit Answer";
+
+        const answersDiv = document.getElementById("answers");
+        answersDiv.innerHTML = "";
+
+        q.options.forEach(function(option, index) {
+            const label = document.createElement("label");
+            label.className = "option";
+
+            label.innerHTML =
+                '<input type="radio" name="answer" value="' + index + '">' +
+                option;
+
+            answersDiv.appendChild(label);
+        });
+    }
+
+    function nextQuestion() {
+
+        const selected = document.querySelector(
+            'input[name="answer"]:checked'
+        );
+
+        if (!answered) {
+
+            if (!selected) {
+                document.getElementById("feedback").textContent =
+                    "Please select an answer first.";
+                return;
+            }
+
+            const correctAnswer = questions[currentSubject][currentQuestion].answer;
+
+            if (Number(selected.value) === correctAnswer) {
+                score++;
+                document.getElementById("feedback").textContent =
+                    "Correct! Well done!";
+            } else {
+                document.getElementById("feedback").textContent =
+                    "Incorrect. The correct answer is " +
+                    questions[currentSubject][currentQuestion].options[correctAnswer];
+            }
+
+            answered = true;
+
+            document.getElementById("nextButton").textContent =
+                currentQuestion === questions[currentSubject].length - 1
+                ? "See Results"
+                : "Next Question";
+
+        } else {
+
+            currentQuestion++;
+
+            if (currentQuestion < questions[currentSubject].length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+    }
+
+    function showResults() {
+
+        hideAll();
+
+        document.getElementById("results").classList.remove("hidden");
+
+        const total = questions[currentSubject].length;
+        const percentage = Math.round((score / total) * 100);
+
+        document.getElementById("scoreText").textContent =
+            "You scored " + score + " out of " + total;
+
+        document.getElementById("resultMessage").textContent =
+            "Your result: " + percentage + "%";
+
+    }
+
+</script>
+
+</body>
+</html>
